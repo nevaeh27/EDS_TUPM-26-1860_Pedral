@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="card">
+  <h2>Protected Research Dashboard</h2>
+  {% if report %}
+    <p><strong>Topic ID:</strong> {{ report.topic_id }} | <strong>Subset Filter:</strong> {{ report.filter_meta.filter_description }} | <strong>Final Rows:</strong> {{ report.cleaning_summary.final_rows }}</p>
+    <form method="POST" action="{{ url_for('dashboard') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button type="submit">Run / Refresh Analysis</button>
+    </form>
+
+    <h3>Descriptive Statistics (Sample, ddof=1)</h3>
+    <div class="grid-3">
+      <div class="card">
+        <h4>Solar_Power_kW</h4>
+        <p>Mean: {{ report.statistics.solar_power_kw.mean }} kW | Median: {{ report.statistics.solar_power_kw.median }} kW</p>
+        <p>Std Dev: {{ report.statistics.solar_power_kw.std }} kW | Var: {{ report.statistics.solar_power_kw.variance }} kW²</p>
+        <p>IQR: {{ report.statistics.solar_power_kw.iqr }} kW | Skew: {{ report.statistics.solar_power_kw.skewness }}</p>
+      </div>
+      <div class="card">
+        <h4>Charging_Power_kW</h4>
+        <p>Mean: {{ report.statistics.charging_power_kw.mean }} kW | Median: {{ report.statistics.charging_power_kw.median }} kW</p>
+        <p>Std Dev: {{ report.statistics.charging_power_kw.std }} kW | Var: {{ report.statistics.charging_power_kw.variance }} kW²</p>
+        <p>IQR: {{ report.statistics.charging_power_kw.iqr }} kW | Skew: {{ report.statistics.charging_power_kw.skewness }}</p>
+      </div>
+      <div class="card">
+        <h4>Correlation & Groups</h4>
+        <p>Pearson r (Irradiance vs. Solar Power): {{ report.statistics.pearson_r_irradiance_vs_solar }}</p>
+        {% for g in report.statistics.groups %}
+          <p><strong>{{ g.group }}</strong> (n={{ g.n }}): Solar {{ g.solar_mean_kw }} kW, Charge {{ g.charging_mean_kw }} kW</p>
+        {% endfor %}
+      </div>
+    </div>
+
+    <h3>Static Visualizations</h3>
+    <div class="grid-3">
+      <div class="card">
+        <img src="{{ url_for('protected_static_output', filename='solar_power_hist.png') }}" alt="Solar Power Histogram" style="width:100%;">
+        <p>Distribution of active demand-response solar output (kW).</p>
+      </div>
+      <div class="card">
+        <img src="{{ url_for('protected_static_output', filename='charging_mode_boxplot.png') }}" alt="Charging Mode Boxplot" style="width:100%;">
+        <p>Comparison of charging power across slow and fast modes.</p>
+      </div>
+      <div class="card">
+        <img src="{{ url_for('protected_static_output', filename='irradiance_solar_scatter.png') }}" alt="Irradiance vs Solar Scatter" style="width:100%;">
+        <p>Solar irradiance (W/m²) plotted against solar power (kW).</p>
+      </div>
+    </div>
+
+    <h3>Playable Data Animations</h3>
+    <div class="card" style="margin-top:12px;">
+      <h4>Animation 1: Cumulative Mean Solar Power Across Filtered Observations</h4>
+      <iframe src="{{ url_for('protected_animation_output', filename='cumulative_solar_animation.html') }}" width="100%" height="440" frameborder="0"></iframe>
+    </div>
+    <div class="card" style="margin-top:12px;">
+      <h4>Animation 2: Charging Power Distribution Across EV Load Tiers</h4>
+      <iframe src="{{ url_for('protected_animation_output', filename='ev_tier_charging_animation.html') }}" width="100%" height="440" frameborder="0"></iframe>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

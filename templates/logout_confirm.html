@@ -1,0 +1,8 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="auth-card">
+  <h2>Session Ended — Signed Out</h2>
+  <p>Your authenticated session has been closed. Protected research routes now require signing in again.</p>
+  <a href="{{ url_for('login') }}">Return to Sign In</a>
+</div>
+{% endblock %}

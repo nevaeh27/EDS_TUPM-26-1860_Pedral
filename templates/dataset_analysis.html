@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="card">
+  <h2>Dataset Cleaning & Subset Analysis</h2>
+  {% if report %}
+    <p><strong>Initial Rows:</strong> {{ report.filter_meta.initial_rows }} | <strong>Filtered Rows:</strong> {{ report.filter_meta.rows_after_filter }} | <strong>Final Cleaned Rows:</strong> {{ report.cleaning_summary.final_rows }}</p>
+    <p><strong>Duplicates Removed:</strong> {{ report.cleaning_summary.duplicates_removed }} | <strong>Invalid Excluded:</strong> {{ report.cleaning_summary.invalid_rows_excluded }} | <strong>IQR Outliers Flagged:</strong> {{ report.cleaning_summary.iqr_flagged_rows }}</p>
+    <h3>Cleaned Data Preview (First 10 Rows)</h3>
+    <table border="1" cellpadding="6" cellspacing="0">
+      <tr>
+        <th>Idx</th>
+        <th>Solar_Power_kW</th>
+        <th>Solar_Irradiance_Wm2</th>
+        <th>Charging_Power_kW</th>
+        <th>Charging_Mode</th>
+        <th>Demand_Response</th>
+      </tr>
+      {% for row in report.preview_rows %}
+      <tr>
+        <td>{{ row.Observation_Index }}</td>
+        <td>{{ "%.2f"|format(row.Solar_Power_kW) }}</td>
+        <td>{{ "%.2f"|format(row.Solar_Irradiance_Wm2) }}</td>
+        <td>{{ "%.2f"|format(row.Charging_Power_kW) }}</td>
+        <td>{{ row.Charging_Mode }}</td>
+        <td>{{ row.Demand_Response }}</td>
+      </tr>
+      {% endfor %}
+    </table>
+  {% endif %}
+</div>
+{% endblock %}
